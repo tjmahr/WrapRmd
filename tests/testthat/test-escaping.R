@@ -28,4 +28,20 @@ test_that("no escape LaTeX", {
   expect_equal(str_rmd_wrap(string, 80), string)
 })
 
+test_that("Pandoc citation keys keep their underscores when wrapped", {
+  string <- paste(
+    'Someone said something [@bibref-to-article_2024], and I am doing',
+    'something in \\experiment{1} to test it.'
+  )
+  expected <- paste(
+    'Someone said something [@bibref-to-article_2024], and I am doing something in',
+    '\\experiment{1} to test it.',
+    sep = '\n'
+  )
+  expect_equal(str_rmd_wrap(string, 80), expected)
+
+  string <- '@author_2024 compared two studies [see @study_2023; -@{other_study.}, p. 3].'
+  expect_equal(str_rmd_wrap(string, 100), string)
+})
+
 
