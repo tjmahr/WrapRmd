@@ -22,5 +22,7 @@ This function finds all inline R code spans in a string, replaces
 all non-word characters in the R spans with \code{"Q"}s, re-wraps the
 string, and restores the original inline R spans.
 
-This function preserves blanks lines between paragraphs.
+This function preserves blank lines between paragraphs, YAML front matter,
+and code blocks. It also preserves lists and block quotes that contain
+code blocks so their nesting stays intact.
 }

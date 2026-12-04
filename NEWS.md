@@ -1,5 +1,6 @@
 # WrapRmd 0.0.0.9008
 
+  - Preserve YAML front matter and code blocks when wrapping prose (#5).
   - New addin: assign_argument_defaults_addin to evaluate comma-separated 
     assignment expressions in a selection such as `x = 10, label = "test"`. 
     This addin makes it easy to assign default argument values for 
