@@ -36,9 +36,66 @@ wrap_rmd_addin <- function() {
 #'   all non-word characters in the R spans with `"Q"`s, re-wraps the
 #'   string, and restores the original inline R spans.
 #'
-#'   This function preserves blanks lines between paragraphs.
+#'   This function preserves blank lines between paragraphs, YAML front matter,
+#'   and code blocks. It also preserves lists and block quotes that contain
+#'   code blocks so their nesting stays intact.
 #' @export
 str_rmd_wrap <- function(string, width = getOption("WrapRmd.width", 80)) {
+  lines <- str_split(string, "(?<=\\n)")[[1]]
+  yaml_end <- yaml_front_matter_end(lines)
+
+  # Map CommonMark source positions back to the original lines.
+  markdown <- paste0(lines[seq_along(lines) > yaml_end], collapse = "")
+  xml <- commonmark::markdown_xml(
+    markdown,
+    sourcepos = TRUE,
+    extensions = getOption("WrapRmd.extensions", TRUE)
+  )
+  # The XML renderer indents top-level blocks with two spaces.
+  nodes <- str_split(xml, "\\n(?=  <[[:alpha:]])")[[1]]
+  nodes_with_code <- nodes[str_detect(nodes, "(^|\\n) +<code_block sourcepos=")]
+  code_blocks <- str_match(
+    nodes_with_code,
+    '^  <[^ >]+ sourcepos="([0-9]+):[0-9]+-([0-9]+):[0-9]+"'
+  )
+  starts <- as.integer(code_blocks[, 2]) + yaml_end
+  ends <- as.integer(code_blocks[, 3]) + yaml_end
+  if (yaml_end > 0L) {
+    starts <- c(1L, starts)
+    ends <- c(yaml_end, ends)
+  }
+
+  prose <- Map(
+    function(first, last) {
+      if (first > last) return("")
+      str_rmd_wrap_paragraphs(paste0(lines[seq.int(first, last)], collapse = ""), width)
+    },
+    c(1L, ends + 1L),
+    c(starts - 1L, length(lines))
+  )
+  blocks <- Map(
+    function(first, last) paste0(lines[seq.int(first, last)], collapse = ""),
+    starts,
+    ends
+  )
+  str_interleave(unlist(prose), unlist(blocks))
+}
+
+
+yaml_front_matter_end <- function(lines) {
+  first <- match(TRUE, nzchar(trimws(lines)), nomatch = 0L)
+  if (first == 0L || !str_detect(lines[first], "^---[ \\t]*\\r?\\n?$")) {
+    return(0L)
+  }
+
+  delimiters <- str_detect(lines, "^(---|\\.\\.\\.)[ \\t]*\\r?\\n?$")
+  end <- which(delimiters & seq_along(lines) > first)
+  if (length(end) == 0L) return(0L)
+  end[1]
+}
+
+
+str_rmd_wrap_paragraphs <- function(string, width) {
   # Assume paragraphs are separated by [newline][optional spaces][newline].
   re_paragraph_sep <- "(\\n\\s*\\n)"
 
