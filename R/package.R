@@ -95,26 +95,14 @@ str_rmd_wrap_one <- function(string, width) {
   re_inline_code <- "(`r)( )([^`]+`)"
   re_inline_math <- "((?!=[$])[$][^$]+[$])"
   re_cross_references <- "(\\w+\\\\ \\\\@ref\\(.*?\\))"
+  # Pandoc citation keys may be braced or contain single internal punctuation.
+  re_citations <- r"((?<![\w\\])@(?!ref\()(?:\{[^{}\r\n]+\}|[[:alnum:]_]+(?:[:.#$%&+?<>~/\-][[:alnum:]_]+)*))"
 
-  # Locate the patterns
-  inline_code <- string %>%
-    str_extract_all(re_inline_code) %>%
-    unlist()
-
-  inline_math <- string %>%
-    str_extract_all(re_inline_math) %>%
-    unlist()
-
-  cross_references <- string %>%
-    str_extract_all(re_cross_references) %>%
-    unlist()
-
-  # Substrings that match the patterns
-  wrap_ignore <- c(
-    inline_code,
-    inline_math,
-    cross_references
+  # Locate non-overlapping protected spans.
+  protected <- c(
+    re_inline_code, re_inline_math, re_cross_references, re_citations
   )
+  wrap_ignore <- str_extract_all(string, paste(protected, collapse = "|"))[[1]]
 
   # Just wrap if no substrings need to be protected
   if (length(wrap_ignore) == 0) {
