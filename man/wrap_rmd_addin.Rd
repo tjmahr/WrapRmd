@@ -7,7 +7,9 @@
 wrap_rmd_addin()
 }
 \description{
-Call this addin to wrap paragraphs in an R Markdown document.
+Call this addin to wrap paragraphs in an R Markdown document. In an R
+script, select complete roxygen comment lines with the same indentation
+to preserve their \code{#'} prefixes and keep inline R code on one line.
 }
 \details{
 The maximum line width can be set via \code{options(WrapRmd.width)}.
