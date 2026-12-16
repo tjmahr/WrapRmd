@@ -9,6 +9,11 @@
 Provides an RStudio addin for wrapping paragraphs in an RMarkdown document
 without inserting linebreaks into spans of inline R code.
 }
+\details{
+Set \code{options(WrapRmd.by_sentence = TRUE)} to put each sentence of a prose
+paragraph on its own line. Sentence boundaries use ICU. In this mode,
+prose paragraphs can exceed \code{WrapRmd.width} to keep sentences together.
+}
 \author{
 \strong{Maintainer}: Tristan Mahr \email{tristan.mahr@wisc.edu} (\href{https://orcid.org/0000-0002-8890-5116}{ORCID})
 

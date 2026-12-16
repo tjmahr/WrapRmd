@@ -3,6 +3,10 @@
 #' Provides an RStudio addin for wrapping paragraphs in an RMarkdown document
 #' without inserting linebreaks into spans of inline R code.
 #'
+#' Set `options(WrapRmd.by_sentence = TRUE)` to put each sentence of a prose
+#' paragraph on its own line. Sentence boundaries use ICU. In this mode,
+#' prose paragraphs can exceed `WrapRmd.width` to keep sentences together.
+#'
 #' @name WrapRmd
 #' @import stringr
 "_PACKAGE"
@@ -41,6 +45,10 @@ wrap_rmd_addin <- function() {
 str_rmd_wrap <- function(string, width = getOption("WrapRmd.width", 80)) {
   # Assume paragraphs are separated by [newline][optional spaces][newline].
   re_paragraph_sep <- "(\\n\\s*\\n)"
+
+  if (isTRUE(getOption("WrapRmd.by_sentence"))) {
+    return(wrap_sentence_paragraphs(string))
+  }
 
   # Need to preserve blank lines at start and end
   re_blanks_at_start <- "(^\\s*\\n)"
@@ -88,7 +96,7 @@ str_interleave <- function(strings, interleaves) {
 }
 
 
-str_rmd_wrap_one <- function(string, width) {
+str_rmd_wrap_one <- function(string, width, wrap = md_wrap) {
   output <- string
 
   # Patterns to protect from line breaks
@@ -118,7 +126,7 @@ str_rmd_wrap_one <- function(string, width) {
 
   # Just wrap if no substrings need to be protected
   if (length(wrap_ignore) == 0) {
-    return(md_wrap(string, width))
+    return(wrap(string, width))
   }
 
   # Make protected strings spans into long words
@@ -136,7 +144,7 @@ str_rmd_wrap_one <- function(string, width) {
   }
 
   # Wrap the text now that the strings are protected
-  output <- md_wrap(output, width)
+  output <- wrap(output, width)
 
   # Put original versions of protected strings back in
   for (i in seq_along(wrap_ignore)) {

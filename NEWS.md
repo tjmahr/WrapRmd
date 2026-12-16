@@ -6,6 +6,7 @@
     interactively working on the body of a function.
   - Bump minimum R version to 4.2.0 (April 2022) because of `|>` and `_` syntax.
   - Rewrite README and refresh .gif demos.
+  - Add `options(WrapRmd.by_sentence = TRUE)` to wrap prose one sentence per line (#14).
 
 # WrapRmd 0.0.0.9007
 
