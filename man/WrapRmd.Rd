@@ -12,9 +12,15 @@ without inserting linebreaks into spans of inline R code.
 \author{
 \strong{Maintainer}: Tristan Mahr \email{tristan.mahr@wisc.edu} (\href{https://orcid.org/0000-0002-8890-5116}{ORCID})
 
+Authors:
+\itemize{
+  \item Tristan Mahr \email{tristan.mahr@wisc.edu} (\href{https://orcid.org/0000-0002-8890-5116}{ORCID})
+}
+
 Other contributors:
 \itemize{
   \item Shir Dekel \email{shirdekel@yahoo.com.au} (\href{https://orcid.org/0000-0003-1773-2446}{ORCID}) [contributor]
+  \item Mark Colley \email{m.colley@ucl.ac.uk} (\href{https://orcid.org/0000-0001-5207-5029}{ORCID}) [contributor]
 }
 
 }

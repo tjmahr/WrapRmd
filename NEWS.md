@@ -1,3 +1,9 @@
+# WrapRmd 0.0.0.9009
+
+  - Protect Pandoc citations that CommonMark might escape during wrapping (#23,
+    @M-Colley).
+  - Avoid protecting math and citations that would not be escaped by CommonMark.
+
 # WrapRmd 0.0.0.9008
 
   - New addin: assign_argument_defaults_addin to evaluate comma-separated 
