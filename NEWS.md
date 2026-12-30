@@ -3,6 +3,8 @@
   - Protect Pandoc citations that CommonMark might escape during wrapping (#23,
     @M-Colley).
   - Avoid protecting math and citations that would not be escaped by CommonMark.
+  - Remove the magrittr dependency and its re-exported `%>%` operator.
+  - Make knitr optional for users who do not use the Knit Selection addin.
 
 # WrapRmd 0.0.0.9008
 

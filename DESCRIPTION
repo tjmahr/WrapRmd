@@ -15,10 +15,9 @@ Imports:
     commonmark,
     rstudioapi,
     stringi,
-    stringr (>= 1.0.0),
-    magrittr,
-    knitr
+    stringr (>= 1.0.0)
 Suggests: 
+    knitr,
     testthat
 LazyData: true
 Encoding: UTF-8

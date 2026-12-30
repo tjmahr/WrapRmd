@@ -54,19 +54,19 @@ str_rmd_wrap <- function(string, width = getOption("WrapRmd.width", 80)) {
   )
 
   # Find paragraph separations
-  paragraph_seps <- string %>%
-    str_extract_all(re_start_or_sep_or_close) %>%
+  paragraph_seps <- string |>
+    str_extract_all(re_start_or_sep_or_close) |>
     unlist()
 
   # Split at those points to get paragraphs.
-  paragraphs <- string %>%
-    str_split(re_start_or_sep_or_close) %>%
-    unlist() %>%
+  paragraphs <- string |>
+    str_split(re_start_or_sep_or_close) |>
+    unlist() |>
     unname()
 
   # Wrap each paragraph.
-  paragraphs <- Map(function(...) str_rmd_wrap_one(..., width), paragraphs) %>%
-    unlist() %>%
+  paragraphs <- Map(function(...) str_rmd_wrap_one(..., width), paragraphs) |>
+    unlist() |>
     unname()
 
   str_interleave(paragraphs, paragraph_seps)
@@ -187,27 +187,27 @@ md_wrap <- function(
 ) {
   raw_string <- string
 
-  wrapped <- string %>%
+  wrapped <- string |>
     commonmark::markdown_commonmark(
       hardbreaks = hardbreaks,
       extensions = extensions,
       normalize = normalize,
       smart = smart,
       width = width
-    ) %>%
+    ) |>
     str_replace("\\n$", "")
 
-  wrapped %>%
-    unescape(raw_string, stringr::fixed("[")) %>%
-    unescape(raw_string, stringr::fixed("]")) %>%
-    unescape(raw_string, stringr::fixed("!")) %>%
-    unescape_latex_words(raw_string) %>%
+  wrapped |>
+    unescape(raw_string, stringr::fixed("[")) |>
+    unescape(raw_string, stringr::fixed("]")) |>
+    unescape(raw_string, stringr::fixed("!")) |>
+    unescape_latex_words(raw_string) |>
     restore_escape(raw_string, "\\@ref")
 }
 
 restore_escape <- function(string, raw_string, target) {
   # Find any instances of the unescaped form in the text
-  location_in_raw <- str_locate_all(raw_string, unesc(target))[[1]] %>%
+  location_in_raw <- str_locate_all(raw_string, unesc(target))[[1]] |>
     as.data.frame()
 
   # Check each use of see if it was escaped in the raw string
@@ -219,7 +219,7 @@ restore_escape <- function(string, raw_string, target) {
   }
 
   # Find the target in the wrapped string
-  location_in_wrapped <- str_locate_all(string, unesc(target))[[1]] %>%
+  location_in_wrapped <- str_locate_all(string, unesc(target))[[1]] |>
     as.data.frame()
 
   # Check for corruptions in the wrapped text
@@ -232,7 +232,7 @@ restore_escape <- function(string, raw_string, target) {
     # If escape removed, add it and update target locations
     if (!escaped_in_wrapped & escaped_in_raw) {
       str_sub(string, char_loc, char_end) <- target
-      location_in_wrapped <- str_locate_all(string, unesc(target))[[1]] %>%
+      location_in_wrapped <- str_locate_all(string, unesc(target))[[1]] |>
         as.data.frame()
     }
   }
@@ -241,9 +241,9 @@ restore_escape <- function(string, raw_string, target) {
 }
 
 unescape_latex_words <- function(string, raw_string) {
-  latex_words <- raw_string %>%
-    stringr::str_extract_all("\\\\[A-Za-z]+\\{") %>%
-    unlist() %>%
+  latex_words <- raw_string |>
+    stringr::str_extract_all("\\\\[A-Za-z]+\\{") |>
+    unlist() |>
     unique()
 
   for (word in latex_words) {
@@ -261,9 +261,9 @@ unescape <- function(string, raw_string, target) {
   }
 
   # Find the target in the original string
-  location_in_raw <- raw_string %>%
-    str_locate_all(esc_target) %>%
-    getElement(1) %>%
+  location_in_raw <- raw_string |>
+    str_locate_all(esc_target) |>
+    getElement(1) |>
     as.data.frame()
 
   # Check each use of target to see if it was escaped in the raw string

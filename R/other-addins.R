@@ -4,6 +4,13 @@
 #'
 #' @export
 knit_selection_addin <- function() {
+  if (!requireNamespace("knitr", quietly = TRUE)) {
+    stop(
+      "Knit Selection requires the knitr package. Install it with install.packages(\"knitr\").",
+      call. = FALSE
+    )
+  }
+
   context <- rstudioapi::getActiveDocumentContext()
   selection <- context$selection
 
