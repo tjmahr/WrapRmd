@@ -3,3 +3,4 @@
 demo.gif
 multi_paragraph.gif
 ^\.travis\.yml$
+^\.github$

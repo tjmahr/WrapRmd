@@ -1,4 +1,7 @@
 # WrapRmd
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/tjmahr/WrapRmd/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/tjmahr/WrapRmd/actions/workflows/R-CMD-check.yaml)
+<!-- badges: end -->
 
 An [RStudio Addin](https://rstudio.github.io/rstudioaddins/) to wrap paragraphs
 of RMarkdown text without inserting line breaks into inline R code.
