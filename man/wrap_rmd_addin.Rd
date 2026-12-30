@@ -13,5 +13,5 @@ Call this addin to wrap paragraphs in an R Markdown document.
 The maximum line width can be set via \code{options(WrapRmd.width)}.
 Further fine tuning can be done via options \code{WrapRmd.smart} and
 \code{WrapRmd.extensions}, which are passed down to
-\code{\link[commonmark:commonmark]{commonmark::markdown_commonmark()}}.
+\code{\link[commonmark:markdown_commonmark]{commonmark::markdown_commonmark()}}.
 }

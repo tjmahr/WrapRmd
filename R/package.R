@@ -95,8 +95,21 @@ str_rmd_wrap_one <- function(string, width) {
   re_inline_code <- "(`r)( )([^`]+`)"
   re_inline_math <- "((?!=[$])[$][^$]+[$])"
   re_cross_references <- "(\\w+\\\\ \\\\@ref\\(.*?\\))"
-  # Pandoc citation keys may be braced or contain single internal punctuation.
-  re_citations <- r"((?<![\w\\])@(?!ref\()(?:\{[^{}\r\n]+\}|[[:alnum:]_]+(?:[:.#$%&+?<>~/\-][[:alnum:]_]+)*))"
+  # Pandoc citation keys. User's guide says:
+  #    Unless a citation key starts with a letter, digit, or _, and contains
+  #    only alphanumerics and single internal punctuation characters
+  #    (:.#$%&-+?<>~/), it must be surrounded by curly braces, which are not
+  #    considered part of the key.
+
+  # The extra `ref(` bit avoids `@ref(` cross references
+  citation_start <- "(?<![\\w\\\\])@(?!ref\\()"
+  braced_key <- "\\{[^{}\\r\\n]+\\}"
+  bare_key <- "[[:alnum:]_]+(?:[:.#$%&+?<>~/-][[:alnum:]_]+)*"
+
+  re_citations <- paste0(
+    citation_start,
+    "(?:", braced_key, "|", bare_key, ")"
+  )
 
   # Locate non-overlapping protected spans.
   protected <- c(
@@ -104,16 +117,41 @@ str_rmd_wrap_one <- function(string, width) {
   )
   wrap_ignore <- str_extract_all(string, paste(protected, collapse = "|"))[[1]]
 
+  # Don't protect citations that don't have an escapable character.
+  bare_citation <- str_detect(wrap_ignore, "^@(?!\\{)")
+  safe_bare <- bare_citation & !str_detect(wrap_ignore, "[_#&<>~]")
+  safe_braced <- str_detect(wrap_ignore, "^@\\{[[:alnum:].-]+\\}$")
+
+  # Don't protect math that doesn't uses spaces.
+  safe_math <- str_detect(wrap_ignore, "^\\$[[:alnum:]+^=]+\\$$")
+  wrap_ignore <- wrap_ignore[!(safe_bare | safe_braced | safe_math)]
+
   # Just wrap if no substrings need to be protected
   if (length(wrap_ignore) == 0) {
     return(md_wrap(string, width))
   }
 
-  # Make protected strings spans into long words
-
-  # Replace all nonwords and _'s with Qs
+  # Turn protected spans into words of the same length.
   re_nonword <- "\\W|_"
   spaceless_wrap_ignore <- str_replace_all(wrap_ignore, re_nonword, "Q")
+
+  # If a placeholder with Q's dropped in is in the text, try other letters
+  if (any(str_detect(string, fixed(spaceless_wrap_ignore)))) {
+    markers <- setdiff(c(LETTERS, letters), "Q")
+    for (marker in markers) {
+      spaceless_wrap_ignore <- str_replace_all(wrap_ignore, re_nonword, marker)
+      if (!any(str_detect(string, fixed(spaceless_wrap_ignore)))) {
+        break
+      }
+    }
+    if (any(str_detect(string, fixed(spaceless_wrap_ignore)))) {
+      warning(
+        "Could not find a single-letter placeholder. Leaving this paragraph unchanged.",
+        call. = FALSE
+      )
+      return(string)
+    }
+  }
 
   for (i in seq_along(wrap_ignore)) {
     output <- str_replace(
