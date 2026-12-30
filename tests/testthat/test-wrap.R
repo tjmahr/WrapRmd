@@ -158,3 +158,37 @@ a83"
   expect_equal(str_rmd_wrap(long_paragraph, 40), long_paragraph_wrap_40)
   expect_equal(str_rmd_wrap(long_paragraph), long_paragraph_wrap_default)
 })
+
+
+test_that("the addin continues roxygen comment paragraphs in R scripts", {
+  input <- paste0(
+    "  #' The report includes the number of records, ",
+    "\x60r nrow(mtcars)\x60, and the number of variables.\r\n",
+    "  #'\r\n",
+    "  #' A second paragraph.\r\n"
+  )
+  output <- NULL
+  document_path <- "report.R"
+  local_mocked_bindings(
+    getActiveDocumentContext = function() {
+      list(path = document_path, selection = list(text = input))
+    },
+    insertText = function(text) output <<- text,
+    .package = "rstudioapi"
+  )
+
+  old_options <- options(WrapRmd.width = 42)
+  tryCatch(wrap_rmd_addin(), finally = options(old_options))
+
+  expect_identical(output, paste0(
+    "  #' The report includes the number of\r\n",
+    "  #' records, \x60r nrow(mtcars)\x60, and the\r\n",
+    "  #' number of variables.\r\n",
+    "  #'\r\n",
+    "  #' A second paragraph.\r\n"
+  ))
+
+  document_path <- "report.Rmd"
+  wrap_rmd_addin()
+  expect_identical(output, str_rmd_wrap(input))
+})

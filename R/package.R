@@ -10,7 +10,9 @@
 
 #' Wrap text but don't insert lines breaks into inline R code
 #'
-#' Call this addin to wrap paragraphs in an R Markdown document.
+#' Call this addin to wrap paragraphs in an R Markdown document. In an R
+#' script, select complete roxygen comment lines with the same indentation
+#' to preserve their `#'` prefixes and keep inline R code on one line.
 #'
 #' The maximum line width can be set via `options(WrapRmd.width)`.
 #' Further fine tuning can be done via options `WrapRmd.smart` and
@@ -22,7 +24,36 @@ wrap_rmd_addin <- function() {
   context <- rstudioapi::getActiveDocumentContext()
   selection <- context$selection
   text <- unlist(selection)["text"]
-  rstudioapi::insertText(str_rmd_wrap(text))
+  wrapped <- if (isTRUE(grepl("\\.[Rr]$", context$path))) {
+    str_wrap_roxygen(text)
+  } else {
+    str_rmd_wrap(text)
+  }
+  rstudioapi::insertText(wrapped)
+}
+
+
+str_wrap_roxygen <- function(string, width = getOption("WrapRmd.width", 80)) {
+  prefix <- str_extract(string, "^[ \t]*#'")
+  line_break <- str_extract(string, "\\r?\\n")
+  lines <- str_split(string, "\\r?\\n")[[1]]
+  ends_with_break <- str_ends(string, "\\n")
+  if (ends_with_break) {
+    lines <- utils::head(lines, -1L)
+  }
+  if (is.na(prefix) || any(!str_starts(lines, fixed(prefix)))) {
+    return(str_rmd_wrap(string, width))
+  }
+
+  prose <- str_remove(str_sub(lines, str_length(prefix) + 1L), "^ ")
+  prose_width <- if (width == 0L) 0L else max(1L, width - str_width(prefix) - 1L)
+  wrapped <- str_rmd_wrap(str_c(prose, collapse = "\n"), prose_width)
+  wrapped_lines <- str_split(wrapped, fixed("\n"))[[1]]
+  output <- ifelse(wrapped_lines == "", prefix, str_c(prefix, " ", wrapped_lines))
+  if (ends_with_break) {
+    output <- c(output, "")
+  }
+  str_c(output, collapse = if (is.na(line_break)) "\n" else line_break)
 }
 
 
